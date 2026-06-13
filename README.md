@@ -113,3 +113,4 @@ psql -U postgres -d fitiq -f database/schema.sql
    npm run dev
    ```
    *Note: In development, requests to `/api/*` are automatically proxied to the backend at `http://localhost:5000`.*
+"# fitiq-sizing-engine-for-amazon" 
