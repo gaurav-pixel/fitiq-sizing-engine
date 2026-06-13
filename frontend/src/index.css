@@ -1,0 +1,205 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================
+   Amazon India Color System & Design Language
+   ============================================ */
+
+:root {
+  /* Amazon India Palette */
+  --amz-orange: #FF9900;
+  --amz-orange-hover: #FA8900;
+  --amz-dark: #131921;
+  --amz-nav: #232F3E;
+  --amz-nav-light: #37475A;
+  --amz-bg: #EAEDED;
+  --amz-white: #FFFFFF;
+  --amz-text: #0F1111;
+  --amz-text-muted: #565959;
+  --amz-link: #007185;
+  --amz-link-hover: #C7511F;
+  --amz-star: #FFA41C;
+  --amz-price: #B12704;
+  --amz-deal: #CC0C39;
+  --amz-cart-yellow: #FFD814;
+  --amz-cart-hover: #F7CA00;
+  --amz-buy-orange: #FFA41C;
+  --amz-buy-hover: #FA8900;
+  --amz-border: #D5D9D9;
+  --amz-border-dark: #8D9090;
+  --amz-success: #007600; /* Savings Green */
+  --amz-light-blue: #F0F8FF;
+  --amz-gray-surface: #F2F2F2; /* Surface Gray */
+  --amz-alert-bg: #FFF8F7;
+  --amz-success-bg: #EDFDFF;
+}
+
+@layer base {
+  body {
+    @apply antialiased text-sm;
+    background-color: var(--amz-white);
+    color: var(--amz-text);
+    font-family: "Amazon Ember", Arial, sans-serif;
+  }
+
+  /* Custom Amazon-Style Scrollbar */
+  ::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #F2F2F2;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #CCCCCC;
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #A6A6A6;
+  }
+}
+
+@layer components {
+  /* Amazon Native Buttons */
+  .amz-btn-cart {
+    background: linear-gradient(to bottom, #FFE093, #FFC439);
+    border: 1px solid #A88734;
+    border-radius: 100px;
+    color: #111111;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    box-shadow: 0 2px 5px 0 rgba(213,217,217,.5);
+  }
+  .amz-btn-cart:hover {
+    background: linear-gradient(to bottom, #FCD26B, #EBB01D);
+  }
+
+  .amz-btn-buy {
+    background: linear-gradient(to bottom, #FFB070, #FFA41C);
+    border: 1px solid #A88734;
+    border-radius: 100px;
+    color: #111111;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    box-shadow: 0 2px 5px 0 rgba(213,217,217,.5);
+  }
+  .amz-btn-buy:hover {
+    background: linear-gradient(to bottom, #FA9347, #E98F15);
+  }
+
+  /* Amazon Seller Central Style Metrics Dashboard Cards */
+  .seller-card {
+    background: white;
+    border: 1px solid var(--amz-border);
+    border-radius: 4px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    padding: 16px;
+    transition: all 0.2s ease;
+  }
+  .seller-card:hover {
+    box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+  }
+
+  /* Size Selector Chips */
+  .amz-size-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 52px;
+    height: 40px;
+    padding: 0 10px;
+    border: 1px solid var(--amz-border);
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--amz-text);
+    background: white;
+    cursor: pointer;
+    transition: all 0.1s ease;
+  }
+  .amz-size-chip:hover {
+    background-color: #F7FAFA;
+    border-color: var(--amz-border-dark);
+  }
+  .amz-size-chip.selected {
+    border-color: var(--amz-orange);
+    box-shadow: 0 0 0 1px var(--amz-orange);
+    font-weight: 700;
+  }
+  .amz-size-chip.fitiq-recommended {
+    border-color: var(--amz-success);
+    background-color: var(--amz-success-bg);
+    color: var(--amz-success);
+    font-weight: 700;
+    position: relative;
+  }
+
+  /* Amazon Link Style */
+  .amz-link {
+    color: var(--amz-link);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .amz-link:hover {
+    color: var(--amz-link-hover);
+    text-decoration: underline;
+  }
+}
+
+/* Animations */
+@keyframes amzSlideInRight {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes amzFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animate-slide-in {
+  animation: amzSlideInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-fade-in {
+  animation: amzFadeIn 0.2s ease-out forwards;
+}
+
+/* Rufus-Style Conversational Suggestions */
+.rufus-chip {
+  background-color: #F0F2F2;
+  border: 1px solid #D5D9D9;
+  border-radius: 100px;
+  padding: 6px 12px;
+  font-size: 12px;
+  color: #0F1111;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.rufus-chip:hover {
+  background-color: #E3E6E6;
+}
+
+/* Rating Bar */
+.rating-bar-track {
+  height: 8px;
+  background-color: #EEEEEE;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.rating-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+}
+
+/* Force light logo to white in dark nav */
+.amz-logo-img {
+  filter: invert(1) hue-rotate(180deg) saturate(3.5) brightness(1.5) !important;
+}
