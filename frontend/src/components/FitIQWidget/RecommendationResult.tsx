@@ -43,7 +43,7 @@ export const RecommendationResult: React.FC<RecommendationResultProps> = ({
             <span>Fit Confidence: <span className="text-[#007600] font-black">{confidencePercent}%</span></span>
             <span className="text-gray-300">|</span>
             <span className="bg-[#EDFDFF] text-[#007185] px-2 py-0.5 rounded border border-teal-100 font-bold">
-              ★ 89% Buyer Consensus
+              ★ {result.buyerConsensus ?? 89}% Buyer Consensus
             </span>
           </div>
         </div>
@@ -89,22 +89,59 @@ export const RecommendationResult: React.FC<RecommendationResultProps> = ({
           </button>
           {expandedSection === 'why' && (
             <div className="p-4 space-y-3 text-xs text-gray-700 animate-fade-in">
-              {/* Sizing Translation Details */}
+              {result.aiExplanation && (
+                <div className="bg-[#EDFDFF] border border-[#007185]/30 rounded-md p-3.5 space-y-2 text-xs text-gray-800">
+                  <div className="flex items-center gap-1.5 text-[#007185] font-bold">
+                    <span className="text-sm">✨</span>
+                    <span>AI-Generated Fit Insight (Amazon Bedrock)</span>
+                  </div>
+                  <p className="font-bold text-[12.5px] leading-relaxed text-[#0F1111]">
+                    "{result.aiExplanation.explanation}"
+                  </p>
+                  <div className="text-[11px] text-gray-600 border-t border-[#EDFDFF] pt-2 font-medium">
+                    <span className="font-bold text-gray-700">Rationale:</span> {result.aiExplanation.rationale}
+                  </div>
+                  <div className="text-[11px] text-gray-600 font-medium">
+                    <span className="font-bold text-gray-700">Summary:</span> {result.aiExplanation.summary}
+                  </div>
+                </div>
+              )}
+              {/* Animated Sizing Translation Ruler */}
               {translation && (
-                <div className="bg-[#F7F9FA] border border-gray-200 rounded p-2.5 mb-2">
-                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-1.5">Size Translation Engine</p>
-                  <div className="flex items-center justify-between text-center">
-                    <div className="flex-1">
-                      <p className="text-[9px] text-[#565959] font-bold uppercase">Reference Profile</p>
-                      <p className="font-bold text-gray-800">{translation.referenceProduct}</p>
+                <div className="bg-white border border-[#007185] rounded p-3.5 mb-3 shadow-sm overflow-hidden relative">
+                  <p className="text-[10px] font-bold text-[#007185] uppercase tracking-wide mb-3 flex items-center gap-1.5">
+                    <span className="animate-pulse text-sm">📏</span> Size Translation Engine
+                  </p>
+                  
+                  {/* The Ruler Container */}
+                  <div className="relative h-6 w-full border-b-2 border-gray-300 flex items-end justify-between px-2 pb-[1px] mb-6">
+                    {/* Tick marks */}
+                    {[...Array(11)].map((_, i) => (
+                      <div key={i} className={`w-[2px] bg-gray-300 ${i === 5 ? 'h-3' : 'h-1.5'}`}></div>
+                    ))}
+                    
+                    {/* Animated Mapped Region */}
+                    <div className="absolute left-[10%] right-[10%] h-[3px] bg-[#007185] bottom-[-2px] origin-left animate-scale-x"></div>
+                  </div>
+
+                  <div className="flex items-start justify-between text-center relative px-2">
+                    <div className="flex-1 animate-slide-up" style={{ animationDelay: '100ms' }}>
+                      <p className="text-[9px] text-[#565959] font-bold uppercase tracking-wide">Reference</p>
+                      <p className="font-extrabold text-[#B12704] text-sm mt-0.5">{translation.referenceProduct}</p>
                     </div>
-                    <div className="px-2 font-bold text-[#007185] flex flex-col items-center">
-                      <span className="text-xs">➔</span>
-                      <span className="text-[8px] text-gray-400 uppercase tracking-tighter">mapped</span>
+                    
+                    <div className="flex-1 animate-slide-up" style={{ animationDelay: '400ms' }}>
+                      <p className="text-[9px] text-[#565959] font-bold uppercase tracking-wide">Measured {translation.measurementLabel}</p>
+                      <p className="font-extrabold text-gray-800 text-[13px] bg-gray-50 border border-gray-200 px-2 py-0.5 rounded shadow-sm inline-block mt-0.5">
+                        {translation.estimatedMeasurement.toFixed(1)} cm
+                      </p>
                     </div>
-                    <div className="flex-1">
-                      <p className="text-[9px] text-[#565959] font-bold uppercase">Estimated {translation.measurementLabel}</p>
-                      <p className="font-bold text-gray-800">{translation.estimatedMeasurement.toFixed(1)} cm</p>
+
+                    <div className="flex-1 animate-slide-up" style={{ animationDelay: '700ms' }}>
+                      <p className="text-[9px] text-[#565959] font-bold uppercase tracking-wide">Target</p>
+                      <p className="font-extrabold text-[#007600] text-sm mt-0.5">
+                        {translation.targetProduct.split(' ')[0]} {translation.recommendedSize}
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -118,10 +155,6 @@ export const RecommendationResult: React.FC<RecommendationResultProps> = ({
                     <span>{reason}</span>
                   </li>
                 ))}
-                <li className="flex items-start gap-2">
-                  <span className="text-[#007600] font-bold">✓</span>
-                  <span>Based on Verified Purchases: Correlated with actual successful checkout logs.</span>
-                </li>
               </ul>
             </div>
           )}
@@ -170,9 +203,19 @@ export const RecommendationResult: React.FC<RecommendationResultProps> = ({
                   <p className="text-sm font-black text-[#007600]">Reduced by 24%</p>
                 </div>
               </div>
-              <p className="text-gray-600 leading-relaxed">
-                {result.returnIntelligence.communitySizingOutcomes}
-              </p>
+              {result.returnIntelligence.aiSummary ? (
+                <div className="bg-emerald-50/50 border border-green-100 rounded p-3 text-xs text-gray-700 font-medium">
+                  <div className="flex items-center gap-1.5 text-emerald-800 font-bold mb-1.5">
+                    <span className="text-xs">✨</span>
+                    <span>AI Return Pattern Summary (Amazon Bedrock)</span>
+                  </div>
+                  <p className="italic leading-relaxed">"{result.returnIntelligence.aiSummary}"</p>
+                </div>
+              ) : (
+                <p className="text-gray-600 leading-relaxed font-medium">
+                  {result.returnIntelligence.communitySizingOutcomes}
+                </p>
+              )}
             </div>
           )}
         </div>
@@ -188,6 +231,30 @@ export const RecommendationResult: React.FC<RecommendationResultProps> = ({
           </button>
           {expandedSection === 'reviews' && (
             <div className="p-4 space-y-2.5 text-xs text-gray-700 animate-fade-in font-medium">
+              {result.reviewIntelligence.aiRecommendation && (
+                <div className="bg-[#FFFDF3] border border-amber-200 rounded p-3 mb-2.5 space-y-1.5 text-xs text-gray-700">
+                  <div className="flex items-center gap-1.5 text-amber-800 font-bold">
+                    <span className="text-sm">✨</span>
+                    <span>AI Review Analysis (Amazon Bedrock)</span>
+                  </div>
+                  <div>
+                    <span className="font-bold text-gray-900">Most Common Complaint:</span>{" "}
+                    <span className="text-[#B12704] font-semibold">
+                      "{result.reviewIntelligence.mostCommonComplaints[0]?.complaint || "Runs narrow near toe box"}"
+                    </span>
+                  </div>
+                  <div>
+                    <span className="font-bold text-gray-900">Recommendation:</span>{" "}
+                    <span className="font-medium text-amber-900">{result.reviewIntelligence.aiRecommendation}</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-bold text-gray-900">Confidence:</span>
+                    <span className="bg-emerald-50 text-emerald-800 border border-emerald-100 px-2 py-0.5 rounded text-[10px] font-bold uppercase">
+                      {result.reviewIntelligence.aiConfidence || "High"}
+                    </span>
+                  </div>
+                </div>
+              )}
               <div className="bg-amber-50 border border-amber-100 rounded p-2.5 flex items-center justify-between">
                 <div>
                   <p className="text-[10px] text-gray-500 uppercase font-bold">Most Mentioned Fit Complaint</p>

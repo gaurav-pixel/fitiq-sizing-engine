@@ -39,6 +39,7 @@ export interface RecommendInput {
   fitPreference?: 'slim' | 'regular' | 'oversized';
   inseamLength?: number;
   fabric?: string;
+  productName?: string;   // New field
 }
 
 export interface CommunityFitInsight {
@@ -94,6 +95,8 @@ export interface ReviewIntelligence {
   mostCommonComplaints: FitComplaint[];
   mostCommonPraise: FitPraise[];
   influenceDescription: string;
+  aiRecommendation?: string;
+  aiConfidence?: string;
 }
 
 export interface ReturnReasonStat {
@@ -105,6 +108,7 @@ export interface ReturnIntelligence {
   historicalReturnReasons: ReturnReasonStat[];
   historicalExchangeReasons: ReturnReasonStat[];
   communitySizingOutcomes: string;
+  aiSummary?: string;
 }
 
 export interface DecisionWeight {
@@ -187,6 +191,12 @@ export interface RecommendResult {
   fitPreference?: 'slim' | 'regular' | 'oversized';
   inseamLength?: number;
   fabric?: string;
+  buyerConsensus?: number;
+  aiExplanation?: {
+    explanation: string;
+    rationale: string;
+    summary: string;
+  };
 }
 
 export interface MerchantMetrics {
@@ -206,4 +216,81 @@ export interface MerchantMetrics {
   weeklyTrend: { week: string; returnRate: number }[];
   unitsSaved: number;      // 125,000 units saved from return
   reverseLogisticsReduction: number; // 42%
+}
+
+// ── Green Credits ──────────────────────────────────────────────────────────────
+
+export type CustomerAction =
+  | 'local_pickup'       // customer picks up instead of courier
+  | 'second_life_buy'    // buys a second-hand item
+  | 'return_intercept'   // accepts cashback/keep instead of courier return
+  | 'fitiq_guided'       // followed FitIQ recommendation (already in use)
+  | 'donate'             // chose donation route
+  | 'recycle';           // chose recycling route
+
+export interface GreenCreditsBreakdown {
+  baseCredits: number;          // floor from action type
+  mrpBonus: number;             // scaled from item MRP
+  distanceBonus: number;        // rewarded for shorter logistics distance
+  gradeBonus: number;           // A+ gives more than B
+  actionMultiplier: number;     // e.g. local_pickup = 1.5x, second_life_buy = 2x
+  totalCredits: number;         // final integer, Math.round of the above
+  co2SavedKg: number;           // estimated CO2 avoided
+  redemptionValue: number;      // ₹ equivalent (1 credit = ₹0.50)
+}
+
+export interface GreenCreditsRedemption {
+  type: 'status_badge' | 'early_access' | 'service_priority' | 'seller_invite' | 'vip_experience';
+  tierName: string;
+  label: string;
+  creditsRequired: number;
+  perks: string[];
+  isUnlocked: boolean;
+}
+
+// ── Health Card ────────────────────────────────────────────────────────────────
+
+export type ConditionGrade = 'A+' | 'A' | 'B' | 'C';
+
+export interface DefectReport {
+  zone: string;        // e.g. "Right outer midsole"
+  severity: 'cosmetic' | 'minor' | 'moderate';
+  description: string; // e.g. "Surface scuff, ~2cm, no structural impact"
+}
+
+export interface ProductHealthCard {
+  listingId: string;
+  conditionGrade: ConditionGrade;
+  conditionLabel: string;        // e.g. "Mint — Like New"
+  defects: DefectReport[];
+  verificationHash: string;      // mock SHA-256, 64 hex chars
+  gradedAt: string;              // ISO date string
+  gradedBy: string;              // e.g. "Amazon Nova AI Vision v1"
+  originalPurchaseDate: string;  // ISO date string
+  returnWindowStatus: 'active' | 'expired';
+  usageDays: number;
+  fairMarketPrice: number;       // AI-computed ₹ value for the grade
+  originalMrp: number;
+  savingsVsNew: number;          // originalMrp - fairMarketPrice
+  co2SavedKg: number;
+  sustainabilityScore: number;   // 0–100
+  greenCreditsOnPurchase: GreenCreditsBreakdown;
+}
+
+// ── Locale Listing ─────────────────────────────────────────────────────────────
+
+export interface LocaleListing {
+  listingId: string;
+  productTitle: string;
+  brand: string;
+  imageUrl: string;
+  size: string;
+  color: string;
+  distanceKm: number;
+  sellerInitials: string;        // e.g. "RK" for avatar
+  sellerRating: number;          // 4.2
+  sellerTotalSales: number;
+  listingPrice: number;
+  healthCard: ProductHealthCard;
+  category: string;
 }

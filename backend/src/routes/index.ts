@@ -3,6 +3,8 @@ import productRoutes from './product.routes';
 import recommendationRoutes from './recommendation.routes';
 import recommendRoutes from './recommend.routes';
 
+import { recommendController } from '../controllers/recommend.controller';
+
 const router = Router();
 
 // API Health Check
@@ -14,5 +16,8 @@ router.get('/health', (req, res) => {
 router.use('/products', productRoutes);
 router.use('/sizing', recommendationRoutes);
 router.use('/recommend', recommendRoutes);
+
+// Direct mapping for Feature 1
+router.post('/explain-recommendation', recommendController.explainRecommendation);
 
 export default router;

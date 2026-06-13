@@ -95,11 +95,13 @@ const MOCK_PRODUCTS: Product[] = [
 interface AmazonProductPageProps {
   greenCredits: number;
   addGreenCredits: (amount: number) => void;
+  onOpenLocale?: () => void;
 }
 
 export const AmazonProductPage: React.FC<AmazonProductPageProps> = ({
   greenCredits,
   addGreenCredits,
+  onOpenLocale,
 }) => {
   const [activeProductIndex, setActiveProductIndex] = useState<number>(0);
   const [selectedSize, setSelectedSize] = useState<string>('UK 9');
@@ -108,6 +110,7 @@ export const AmazonProductPage: React.FC<AmazonProductPageProps> = ({
   const [addedToCart, setAddedToCart] = useState(false);
   const [warningBannerVisible, setWarningBannerVisible] = useState(true);
   const [toast, setToast] = useState<string | null>(null);
+  const [showInterstitial, setShowInterstitial] = useState(false);
 
   const product = MOCK_PRODUCTS[activeProductIndex];
   
@@ -146,6 +149,13 @@ export const AmazonProductPage: React.FC<AmazonProductPageProps> = ({
     setRecommendation(result);
     setSelectedSize(result.recommendedSize);
     setShowFitIQ(false);
+    
+    // Only show interstitial if FitIQ changed the size and reduced return probability
+    if (result.comparisonView.customerSelectedSize !== result.recommendedSize) {
+      setShowInterstitial(true);
+      // Auto-hide after 7 seconds
+      setTimeout(() => setShowInterstitial(false), 7000);
+    }
     setAddedToCart(false);
     // Add green credits
     addGreenCredits(10);
@@ -199,11 +209,15 @@ export const AmazonProductPage: React.FC<AmazonProductPageProps> = ({
           
           {/* Logo with smile (live CDN URL) */}
           <div className="flex items-center cursor-pointer select-none">
-            <img 
-              src="https://cdn.brandfetch.io/idawOgYOsG/theme/light/logo.svg?c=1bxid64Mup7aczewSAYMX&t=1747149760643" 
-              alt="Amazon.in" 
-              className="h-[28px] object-contain pt-0.5 amz-logo-img" 
-            />
+            <div className="flex flex-col items-start leading-none cursor-pointer">
+              <span style={{ fontFamily: 'Arial, sans-serif', fontSize: '22px', fontWeight: '400', color: '#FFFFFF', letterSpacing: '-0.5px', lineHeight: '1' }}>
+                amazon
+              </span>
+              <svg width="68" height="10" viewBox="0 0 68 10" fill="none" style={{ marginTop: '-1px' }}>
+                <path d="M2 5 Q20 12 34 7 Q48 2 66 8" stroke="#FF9900" strokeWidth="2.5" strokeLinecap="round" fill="none"/>
+                <path d="M60 5 L66 8 L61 10" fill="#FF9900"/>
+              </svg>
+            </div>
           </div>
 
           {/* Delivery Location pin */}
@@ -211,7 +225,7 @@ export const AmazonProductPage: React.FC<AmazonProductPageProps> = ({
             <MapPin className="w-4.5 h-4.5 text-white mt-1.5" />
             <div>
               <span className="text-[11px] text-gray-300 block font-normal">Deliver to Cedrixx</span>
-              <span className="text-[13px] font-bold block">Bengaluru 560001</span>
+              <span className="text-[13px] font-bold block">Lucknow 226001</span>
             </div>
           </div>
 
@@ -283,6 +297,12 @@ export const AmazonProductPage: React.FC<AmazonProductPageProps> = ({
               <span className="hover:underline cursor-pointer">Electronics</span>
               <span className="hover:underline cursor-pointer">Customer Service</span>
               <span className="hover:underline cursor-pointer">New Releases</span>
+              <button
+                onClick={() => onOpenLocale?.()}
+                className="text-white text-xs font-medium hover:text-[#FF9900] whitespace-nowrap transition-colors px-1"
+              >
+                Amazon Locale
+              </button>
             </div>
             <div className="hidden lg:block text-xs font-bold text-[#FF9900] hover:underline cursor-pointer">
               Great Indian Festival Sale Live soon
@@ -637,7 +657,7 @@ export const AmazonProductPage: React.FC<AmazonProductPageProps> = ({
                 <div className="flex items-center gap-1 text-xs text-gray-500 mt-1">
                   <span>Delivery to:</span>
                   <span className="font-bold text-gray-700 flex items-center gap-0.5 hover:underline cursor-pointer">
-                    <MapPin className="w-3.5 h-3.5" /> Bengaluru 560001
+                    <MapPin className="w-3.5 h-3.5" /> Lucknow 226001
                   </span>
                 </div>
               </div>
@@ -703,6 +723,53 @@ export const AmazonProductPage: React.FC<AmazonProductPageProps> = ({
 
         </div>
       </main>
+
+      {/* FitIQ Interstitial Overlay */}
+      {showInterstitial && recommendation && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 pointer-events-none bg-black/20 backdrop-blur-sm transition-all duration-300">
+          <div className="bg-white border-2 border-[#007600] rounded-xl shadow-2xl p-6 max-w-md w-full animate-slide-up pointer-events-auto">
+            <div className="flex items-start justify-between mb-4">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 bg-[#EDFDFF] rounded-full flex items-center justify-center shrink-0">
+                  <ShieldCheck className="w-7 h-7 text-[#007600]" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-black text-[#0F1111] leading-tight">FitIQ Prevented a Return!</h3>
+                  <p className="text-xs font-bold text-[#007185] tracking-wide mt-0.5">✓ Size Updated Successfully</p>
+                </div>
+              </div>
+              <button onClick={() => setShowInterstitial(false)} className="text-gray-400 hover:text-gray-600 shrink-0 mt-1">✕</button>
+            </div>
+            
+            <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 space-y-3">
+              <div className="flex justify-between items-center text-sm">
+                <span className="text-gray-600 font-medium">Original Return Risk:</span>
+                <span className="font-black text-[#B12704] line-through text-base">{recommendation.comparisonView.predictedReturnProbabilitySelected}%</span>
+              </div>
+              <div className="flex justify-between items-center text-sm border-b border-gray-200 pb-3">
+                <span className="text-gray-600 font-medium">New Return Risk:</span>
+                <span className="font-black text-[#007600] text-xl">{recommendation.comparisonView.predictedReturnProbabilityRecommended}%</span>
+              </div>
+              
+              <div className="pt-1">
+                <p className="text-[11px] text-gray-500 uppercase font-bold tracking-wider mb-2">Logistics Impact Saved</p>
+                <div className="flex justify-between text-xs font-medium text-gray-800">
+                  <span>Amazon Fulfillment Savings:</span>
+                  <span className="font-bold text-[#007600]">₹{recommendation.impactSummary.amazonSavingsPerOrder}</span>
+                </div>
+                <div className="flex justify-between text-xs font-medium text-gray-800 mt-1.5">
+                  <span>Carbon Emissions Avoided:</span>
+                  <span className="font-bold text-[#007600]">{recommendation.impactSummary.carbonAvoidedKg} kg CO₂</span>
+                </div>
+              </div>
+            </div>
+            
+            <div className="mt-4 bg-[#EDFDFF] border border-[#007600] rounded-lg p-3 text-center">
+              <p className="text-xs font-bold text-[#007600]">🌱 +10 Green Credits added to your Locale Wallet</p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Slide-over FitIQ Assistant (Rufus Widget Drawer) */}
       {showFitIQ && (

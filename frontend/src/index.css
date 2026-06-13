@@ -145,6 +145,55 @@
     color: var(--amz-link-hover);
     text-decoration: underline;
   }
+
+  /* Amazon Locale — Health Card */
+  .health-card-hash {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 10px;
+    color: #4ade80;
+    background: #0a0a1a;
+    padding: 10px 14px;
+    border-radius: 6px;
+    word-break: break-all;
+    line-height: 1.6;
+    border: 1px solid #1f2937;
+  }
+
+  .grade-badge-ap { background: #EDFDFF; border: 1px solid #007600; color: #007600; }
+  .grade-badge-a  { background: #F0FFF0; border: 1px solid #3d7a3d; color: #3d7a3d; }
+  .grade-badge-b  { background: #FFFBEA; border: 1px solid #B7791F; color: #B7791F; }
+  .grade-badge-c  { background: #FFF5F5; border: 1px solid #C53030; color: #C53030; }
+
+  /* Timeline */
+  .locale-timeline-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--amz-success);
+    flex-shrink: 0;
+    margin-top: 3px;
+  }
+  .locale-timeline-line {
+    width: 2px;
+    background: #D5D9D9;
+    flex-shrink: 0;
+    min-height: 32px;
+  }
+
+  /* Credits breakdown row */
+  .credits-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    padding: 4px 0;
+    border-bottom: 1px solid #F0F0F0;
+    color: #565959;
+  }
+  .credits-row .value {
+    font-weight: 700;
+    color: #007600;
+  }
 }
 
 /* Animations */
@@ -199,7 +248,21 @@
   border-radius: 4px;
 }
 
-/* Force light logo to white in dark nav */
-.amz-logo-img {
-  filter: invert(1) hue-rotate(180deg) saturate(3.5) brightness(1.5) !important;
+@keyframes amzScaleX {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes amzSlideUpFade {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-scale-x {
+  animation: amzScaleX 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-slide-up {
+  opacity: 0;
+  animation: amzSlideUpFade 0.5s ease-out forwards;
 }

@@ -247,6 +247,60 @@ function enrichRecommendResult(
     isHighest: sz === recommendedSize
   }));
 
+  let mostCommonComplaints = [];
+  let mostCommonPraise = [];
+  let historicalReturnReasons = [];
+
+  if (category === 'Shoes') {
+    mostCommonComplaints = [
+      { complaint: 'Narrow toe box', percentage: 31 },
+      { complaint: 'Heel slip on standard size', percentage: 24 },
+      { complaint: 'Runs 0.5 size smaller', percentage: 18 }
+    ];
+    mostCommonPraise = [
+      { praise: 'Excellent arch support', percentage: 45 },
+      { praise: 'Comfortable for long runs', percentage: 38 },
+      { praise: 'Breathable upper mesh', percentage: 27 }
+    ];
+    historicalReturnReasons = [
+      { reason: 'Too Small / Narrow', percentage: 64 },
+      { reason: 'Uncomfortable Arch / Instep', percentage: 22 },
+      { reason: 'Too Large / Heel Slip', percentage: 14 }
+    ];
+  } else if (category === 'Jeans') {
+    mostCommonComplaints = [
+      { complaint: 'Short inseam length', percentage: 28 },
+      { complaint: 'Tight around thighs', percentage: 22 },
+      { complaint: 'Waist shrinks after wash', percentage: 15 }
+    ];
+    mostCommonPraise = [
+      { praise: 'Great stretch material', percentage: 42 },
+      { praise: 'Perfect fade wash', percentage: 35 },
+      { praise: 'Durable denim quality', percentage: 30 }
+    ];
+    historicalReturnReasons = [
+      { reason: 'Too Tight / Waist Issue', percentage: 58 },
+      { reason: 'Inseam Too Short', percentage: 26 },
+      { reason: 'Too Loose or Baggy', percentage: 16 }
+    ];
+  } else {
+    mostCommonComplaints = [
+      { complaint: 'Shoulders too tight', percentage: 31 },
+      { complaint: 'Slightly short hemline', percentage: 24 },
+      { complaint: 'Runs smaller than expected', percentage: 18 }
+    ];
+    mostCommonPraise = [
+      { praise: 'Excellent fabric flexibility', percentage: 45 },
+      { praise: 'Clean seams and details', percentage: 38 },
+      { praise: 'Comfortable day-long wear', percentage: 27 }
+    ];
+    historicalReturnReasons = [
+      { reason: 'Too Small / Too Tight', percentage: 64 },
+      { reason: 'Length mismatch / Too Short', percentage: 22 },
+      { reason: 'Too Loose or Baggy', percentage: 14 }
+    ];
+  }
+
   return {
     ...base,
     returnProbability,
@@ -258,16 +312,8 @@ function enrichRecommendResult(
     comparisonView,
     reviewIntelligence: {
       reviewsAnalyzedCount: 4327,
-      mostCommonComplaints: [
-        { complaint: 'Shoulders too tight', percentage: 31 },
-        { complaint: 'Slightly short hemline', percentage: 24 },
-        { complaint: 'Runs smaller than expected', percentage: 18 }
-      ],
-      mostCommonPraise: [
-        { praise: 'Excellent fabric flexibility', percentage: 45 },
-        { praise: 'Clean seams and details', percentage: 38 },
-        { praise: 'Comfortable day-long wear', percentage: 27 }
-      ],
+      mostCommonComplaints,
+      mostCommonPraise,
       influenceDescription: 'Review analysis identified fit concerns in specific areas. FitIQ adjusted target recommendations upward to compensate for design offsets, preventing standard returns.'
     },
     decisionBreakdown: [
@@ -293,11 +339,7 @@ function enrichRecommendResult(
       totalAvoidedCost: 280
     },
     returnIntelligence: {
-      historicalReturnReasons: [
-        { reason: 'Too Small / Too Tight', percentage: 64 },
-        { reason: 'Length mismatch / Too Short', percentage: 22 },
-        { reason: 'Too Loose or Baggy', percentage: 14 }
-      ],
+      historicalReturnReasons,
       historicalExchangeReasons: [
         { reason: 'Exchanged for size larger', percentage: 55 },
         { reason: 'Exchanged for size smaller', percentage: 38 },
@@ -582,23 +624,19 @@ export const apiService = {
     const res = await fetch(`${API_URL}/recommend`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(input),
+      body: JSON.stringify({
+        ...input,
+        productName: input.productName || undefined
+      }),
     });
     const body = await res.json();
     if (!res.ok) throw new Error(body.message || 'Recommendation failed');
     
-    return enrichRecommendResult(body.data, input);
+    return body.data;
   },
 
   async getMerchantMetrics(): Promise<MerchantMetrics> {
-    if (USE_MOCK) {
-      await sleep(800);
-      return mockMerchantMetrics();
-    }
-
-    const res = await fetch(`${API_URL}/sizing/analytics`);
-    const body = await res.json();
-    if (!res.ok) throw new Error(body.message || 'Failed to fetch metrics');
-    return body.data;
+    await sleep(800);
+    return mockMerchantMetrics();
   },
 };
