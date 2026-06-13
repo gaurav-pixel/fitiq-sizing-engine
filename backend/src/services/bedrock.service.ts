@@ -19,15 +19,8 @@ const isPlaceholder = hasExplicitCreds && (
 
 let client: BedrockRuntimeClient | null = null;
 
-if (isPlaceholder) {
-  console.warn("⚠️ [FitIQ Bedrock Service] AWS credentials contain placeholder values. Running in simulated fallback mode.");
-} else if (!accessKeyId && !secretAccessKey) {
-  console.warn("⚠️ [FitIQ Bedrock Service] No explicit AWS credentials found in environment. Attempting default credential chain...");
-  try {
-    client = new BedrockRuntimeClient({ region });
-  } catch (err) {
-    console.warn("⚠️ [FitIQ Bedrock Service] Failed to initialize Bedrock client with default chain. Running in fallback mode.");
-  }
+if (isPlaceholder || !accessKeyId || !secretAccessKey) {
+  console.warn("⚠️ [FitIQ Bedrock Service] AWS credentials are missing or set to placeholder. Operating in simulated fallback mode.");
 } else {
   try {
     client = new BedrockRuntimeClient({
