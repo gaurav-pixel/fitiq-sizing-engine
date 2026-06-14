@@ -53,7 +53,8 @@ fitiq/
 │   ├── src/
 │   │   ├── components/            # Layouts & UI Mockups
 │   │   │   ├── AmazonLocale/      # Certified Second-Life circular marketplace
-│   │   │   └── FitIQWidget/       # SmartFit™ Widget demo & Rufus drawer
+│   │   │   ├── FitIQWidget/       # SmartFit™ Widget demo & Rufus drawer
+│   │   │   └── SearchResults/     # EcoMode search view, cards & autocomplete mock lists
 │   │   ├── services/              # API and mock fallback wrapper
 │   │   ├── types/                 # Shared frontend TS types
 │   │   ├── App.tsx                # Client interface entrypoint
@@ -162,3 +163,15 @@ Generates a standalone, Bedrock-powered explanation, technical rationale, and cu
     "returnInsights": "67% of buyers moved from UK 9 to UK 10"
   }
   ```
+
+---
+
+## 🌱 EcoMode & Amazon Locale Marketplace
+
+FitIQ is integrated with **Amazon Locale**, a certified second-life circular marketplace designed to reward return prevention and drive sustainable browsing.
+
+### Key Features
+*   **EcoMode Search Toggle**: Enabling EcoMode prioritizes local second-life listings (refurbished/repackaged items) in search results, promoting local circular transactions.
+*   **Tactile UI Indicators**: Local listings display in green elevated frames showing condition grades (e.g. `A+`, `A`, `B`), distances (in km), and savings compared to buying a brand-new item.
+*   **Deep-Linked Auto-Routing & Auto-Scroll**: Clicking "View on Amazon Locale" or the second-life pill from a search result automatically transitions views, resets category/grade filter states, scrolls smoothly to the target item on the marketplace grid, auto-opens the Product Health Card Modal (featuring FitIQ Verification SHA-256 integrity checks), and pulses the targeted card with a highlight ring.
+*   **Autocomplete Suggestions**: The search bar contains query suggestions (mapping keywords to autocomplete options) with absolute overlay display handling.
