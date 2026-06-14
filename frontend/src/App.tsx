@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { AmazonProductPage } from './components/AmazonProductPage/AmazonProductPage';
 import { AmazonLocale } from './components/AmazonLocale/AmazonLocale';
+import { SearchResults } from './components/SearchResults/SearchResults';
 
-type View = 'product' | 'locale';
+type View = 'product' | 'search' | 'locale';
 
 export const App: React.FC = () => {
   const [view, setView] = useState<View>(() => {
@@ -26,6 +27,13 @@ export const App: React.FC = () => {
     setGreenCredits((prev) => prev + amount);
   };
 
+  const spendGreenCredits = (amount: number) => {
+    setGreenCredits((prev) => Math.max(0, prev - amount));
+  };
+
+  const [targetLocaleListingId, setTargetLocaleListingId] = useState<string | undefined>(undefined);
+  const [searchQuery, setSearchQuery] = useState<string>('alexa echo dot');
+
   return (
     <div className="min-h-screen bg-white">
       {/* Pages */}
@@ -34,13 +42,33 @@ export const App: React.FC = () => {
           greenCredits={greenCredits}
           addGreenCredits={addGreenCredits}
           onOpenLocale={() => setView('locale')}
+          onOpenSearch={(query) => {
+            if (query) setSearchQuery(query);
+            setView('search');
+          }}
+        />
+      )}
+      {view === 'search' && (
+        <SearchResults
+          greenCredits={greenCredits}
+          initialQuery={searchQuery}
+          onOpenLocale={(listingId) => {
+            setTargetLocaleListingId(listingId);
+            setView('locale');
+          }}
+          onBack={() => setView('product')}
         />
       )}
       {view === 'locale' && (
         <AmazonLocale
           greenCredits={greenCredits}
           addGreenCredits={addGreenCredits}
-          onBack={() => setView('product')}
+          spendGreenCredits={spendGreenCredits}
+          onBack={() => {
+            setTargetLocaleListingId(undefined);
+            setView('product');
+          }}
+          targetListingId={targetLocaleListingId}
         />
       )}
     </div>

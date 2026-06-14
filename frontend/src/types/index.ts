@@ -294,3 +294,20 @@ export interface LocaleListing {
   healthCard: ProductHealthCard;
   category: string;
 }
+
+export interface SearchResult {
+  productId: string;
+  title: string;
+  brand: string;
+  imageUrl: string;
+  mrp: number;
+  amazonPrice: number;
+  rating: number;
+  reviewCount: number;
+  isPrime: boolean;
+  category: string;
+  localeListingId?: string; // if set, a matching LocaleListing exists in LOCALE_LISTINGS
+  localePrice?: number;
+  localeDistanceKm?: number;
+  localeGrade?: ConditionGrade;
+}

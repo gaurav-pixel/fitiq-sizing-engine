@@ -96,12 +96,14 @@ interface AmazonProductPageProps {
   greenCredits: number;
   addGreenCredits: (amount: number) => void;
   onOpenLocale?: () => void;
+  onOpenSearch?: (query?: string) => void;
 }
 
 export const AmazonProductPage: React.FC<AmazonProductPageProps> = ({
   greenCredits,
   addGreenCredits,
   onOpenLocale,
+  onOpenSearch,
 }) => {
   const [activeProductIndex, setActiveProductIndex] = useState<number>(0);
   const [selectedSize, setSelectedSize] = useState<string>('UK 9');
@@ -111,6 +113,7 @@ export const AmazonProductPage: React.FC<AmazonProductPageProps> = ({
   const [warningBannerVisible, setWarningBannerVisible] = useState(true);
   const [toast, setToast] = useState<string | null>(null);
   const [showInterstitial, setShowInterstitial] = useState(false);
+  const [searchInput, setSearchInput] = useState('');
 
   const product = MOCK_PRODUCTS[activeProductIndex];
   
@@ -230,23 +233,35 @@ export const AmazonProductPage: React.FC<AmazonProductPageProps> = ({
           </div>
 
           {/* Search Bar */}
-          <div className="flex-1 flex items-center bg-[#E3E6E6] rounded overflow-hidden focus-within:ring-2 focus-within:ring-[#FF9900] h-10">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              onOpenSearch?.(searchInput);
+            }}
+            className="flex-1 flex items-center bg-[#E3E6E6] rounded overflow-hidden focus-within:ring-2 focus-within:ring-[#FF9900] h-10"
+          >
             <select className="bg-[#F3F3F3] text-gray-700 text-xs px-3.5 h-full border-r border-gray-300 outline-none cursor-pointer hover:bg-gray-200">
               <option>All Departments</option>
               <option>{product.category}</option>
             </select>
             <input
               type="text"
+              value={searchInput}
+              onChange={e => setSearchInput(e.target.value)}
+              onKeyDown={e => { if (e.key === 'Enter') onOpenSearch?.(searchInput); }}
               placeholder="Search Amazon.in"
               className="flex-1 px-3 h-full text-sm text-[#0F1111] outline-none bg-white font-normal"
-              defaultValue={`${product.brand} ${product.category}`}
             />
-            <button className="bg-[#FEBD69] hover:bg-[#F3A847] px-6 h-full transition-colors flex items-center justify-center">
+            <button
+              type="button"
+              onClick={() => onOpenSearch?.(searchInput)}
+              className="bg-[#FEBD69] hover:bg-[#F3A847] px-6 h-full transition-colors flex items-center justify-center"
+            >
               <svg className="w-5 h-5 text-[#131921]" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
               </svg>
             </button>
-          </div>
+          </form>
           {/* Flag & Account & lists */}
           <div className="flex items-center gap-5 text-xs font-bold">
             {/* Flag / language selector */}

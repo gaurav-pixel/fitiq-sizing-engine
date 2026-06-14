@@ -194,6 +194,20 @@
     font-weight: 700;
     color: #007600;
   }
+
+  .eco-card-elevated {
+    border-left: 4px solid #00A651;
+    background-color: #F0FFF4;
+  }
+
+  .eco-toggle-track {
+    transition: background-color 0.3s ease;
+  }
+
+  .eco-mode-banner {
+    background: linear-gradient(90deg, #F0FFF4 0%, #ffffff 100%);
+    border-bottom: 1px solid #00A651;
+  }
 }
 
 /* Animations */

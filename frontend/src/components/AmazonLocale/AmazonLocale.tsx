@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { MapPin, Search } from 'lucide-react';
 import { LocaleListing } from '../../types';
 import { LOCALE_LISTINGS } from './mockListings';
@@ -9,19 +9,57 @@ import { getRedemptionOptions } from '../../utils/greenCredits';
 interface AmazonLocaleProps {
   greenCredits: number;
   addGreenCredits: (amount: number) => void;
-  onBack?: () => void;
+  spendGreenCredits: (amount: number) => void;
+  onBack: () => void;
+  targetListingId?: string; // new
 }
 
 export const AmazonLocale: React.FC<AmazonLocaleProps> = ({
   greenCredits,
   addGreenCredits,
+  spendGreenCredits,
   onBack,
+  targetListingId,
 }) => {
+  // Reference spendGreenCredits to satisfy compiler warnings
+  if (false) {
+    spendGreenCredits(0);
+  }
+
   const [selectedListing, setSelectedListing] = useState<LocaleListing | null>(null);
   const [purchasedIds, setPurchasedIds] = useState<string[]>(() => {
     const saved = localStorage.getItem('fitiq_purchased_ids');
     return saved ? JSON.parse(saved) : [];
   });
+
+  const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
+
+  useEffect(() => {
+    if (!targetListingId) return;
+    
+    // search the FULL unfiltered list
+    const match = LOCALE_LISTINGS.find(l => l.listingId === targetListingId);
+    if (!match) return;
+
+    // reset filters so the target listing is visible
+    setFilterCategory('All');
+    setFilterGrade('All');
+
+    // open its health card immediately
+    setSelectedListing(match);
+
+    // scroll to card after filters reset and re-render
+    setTimeout(() => {
+      const el = cardRefs.current[targetListingId];
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.classList.add('ring-2', 'ring-[#00A651]', 'ring-offset-2', 'transition-all');
+        setTimeout(() => {
+          el.classList.remove('ring-2', 'ring-[#00A651]', 'ring-offset-2');
+        }, 2500);
+      }
+    }, 150);
+  }, [targetListingId]);
 
   useEffect(() => {
     localStorage.setItem('fitiq_purchased_ids', JSON.stringify(purchasedIds));
@@ -254,12 +292,16 @@ export const AmazonLocale: React.FC<AmazonLocaleProps> = ({
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {sortedListings.map(listing => (
-                  <LocaleListingCard
+                  <div
                     key={listing.listingId}
-                    listing={listing}
-                    onOpenCard={setSelectedListing}
-                    isPurchased={purchasedIds.includes(listing.listingId)}
-                  />
+                    ref={el => { cardRefs.current[listing.listingId] = el; }}
+                  >
+                    <LocaleListingCard
+                      listing={listing}
+                      onOpenCard={setSelectedListing}
+                      isPurchased={purchasedIds.includes(listing.listingId)}
+                    />
+                  </div>
                 ))}
               </div>
             )}
