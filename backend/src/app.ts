@@ -11,7 +11,7 @@ const app = express();
 app.use(cors());
 
 // Parse incoming requests with JSON payloads
-app.use(express.json());
+app.use(express.json({ limit: '50mb' }));
 
 // Support exact path: POST /api/explain-recommendation (Feature 1)
 app.post('/api/explain-recommendation', recommendController.explainRecommendation);

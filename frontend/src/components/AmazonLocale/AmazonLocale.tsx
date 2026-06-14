@@ -12,6 +12,7 @@ interface AmazonLocaleProps {
   spendGreenCredits: (amount: number) => void;
   onBack: () => void;
   targetListingId?: string; // new
+  onOpenGrading?: () => void;
 }
 
 export const AmazonLocale: React.FC<AmazonLocaleProps> = ({
@@ -20,11 +21,18 @@ export const AmazonLocale: React.FC<AmazonLocaleProps> = ({
   spendGreenCredits,
   onBack,
   targetListingId,
+  onOpenGrading,
 }) => {
   // Reference spendGreenCredits to satisfy compiler warnings
   if (false) {
     spendGreenCredits(0);
   }
+
+  const [customListings] = useState<LocaleListing[]>(() => {
+    const saved = localStorage.getItem('fitiq_custom_listings');
+    return saved ? JSON.parse(saved) : [];
+  });
+  const allListings = [...customListings, ...LOCALE_LISTINGS];
 
   const [selectedListing, setSelectedListing] = useState<LocaleListing | null>(null);
   const [purchasedIds, setPurchasedIds] = useState<string[]>(() => {
@@ -38,7 +46,7 @@ export const AmazonLocale: React.FC<AmazonLocaleProps> = ({
     if (!targetListingId) return;
     
     // search the FULL unfiltered list
-    const match = LOCALE_LISTINGS.find(l => l.listingId === targetListingId);
+    const match = allListings.find(l => l.listingId === targetListingId);
     if (!match) return;
 
     // reset filters so the target listing is visible
@@ -90,7 +98,7 @@ export const AmazonLocale: React.FC<AmazonLocaleProps> = ({
   const redemptionOptions = getRedemptionOptions(greenCredits);
 
   // Filter listings
-  const filteredListings = LOCALE_LISTINGS
+  const filteredListings = allListings
     .filter(l => filterCategory === 'All' || l.category === filterCategory)
     .filter(l => filterGrade === 'All' || l.healthCard.conditionGrade === filterGrade)
     .filter(listing => {
@@ -193,6 +201,13 @@ export const AmazonLocale: React.FC<AmazonLocaleProps> = ({
               <span className="hover:underline cursor-pointer">Free Pickup Listings</span>
               <span className="hover:underline cursor-pointer">Highest Graded</span>
               <span className="hover:underline cursor-pointer">Your Contributions</span>
+              <span className="text-gray-500">|</span>
+              <button
+                onClick={() => onOpenGrading?.()}
+                className="text-gray-100 hover:text-[#FF9900] cursor-pointer font-semibold transition-colors"
+              >
+                Return Grader
+              </button>
             </div>
             <div className="hidden lg:block text-xs font-bold text-[#FF9900] hover:underline cursor-pointer">
               Eco-Friendly Delivery Option Active

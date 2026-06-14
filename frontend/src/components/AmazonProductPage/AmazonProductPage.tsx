@@ -97,6 +97,7 @@ interface AmazonProductPageProps {
   addGreenCredits: (amount: number) => void;
   onOpenLocale?: () => void;
   onOpenSearch?: (query?: string) => void;
+  onOpenGrading?: () => void;
 }
 
 export const AmazonProductPage: React.FC<AmazonProductPageProps> = ({
@@ -104,6 +105,7 @@ export const AmazonProductPage: React.FC<AmazonProductPageProps> = ({
   addGreenCredits,
   onOpenLocale,
   onOpenSearch,
+  onOpenGrading,
 }) => {
   const [activeProductIndex, setActiveProductIndex] = useState<number>(0);
   const [selectedSize, setSelectedSize] = useState<string>('UK 9');
@@ -317,6 +319,13 @@ export const AmazonProductPage: React.FC<AmazonProductPageProps> = ({
                 className="text-white text-xs font-medium hover:text-[#FF9900] whitespace-nowrap transition-colors px-1"
               >
                 Amazon Locale
+              </button>
+              <span className="text-gray-500">|</span>
+              <button
+                onClick={() => onOpenGrading?.()}
+                className="text-white text-xs font-medium hover:text-[#FF9900] whitespace-nowrap transition-colors px-1"
+              >
+                Return Grader
               </button>
             </div>
             <div className="hidden lg:block text-xs font-bold text-[#FF9900] hover:underline cursor-pointer">

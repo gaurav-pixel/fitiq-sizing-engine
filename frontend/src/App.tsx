@@ -2,8 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { AmazonProductPage } from './components/AmazonProductPage/AmazonProductPage';
 import { AmazonLocale } from './components/AmazonLocale/AmazonLocale';
 import { SearchResults } from './components/SearchResults/SearchResults';
+import { ReturnGrading } from './components/ReturnGrading/ReturnGrading';
+import { LocaleListing } from './types';
 
-type View = 'product' | 'search' | 'locale';
+type View = 'product' | 'search' | 'locale' | 'grading';
 
 export const App: React.FC = () => {
   const [view, setView] = useState<View>(() => {
@@ -14,6 +16,14 @@ export const App: React.FC = () => {
     const saved = localStorage.getItem('fitiq_credits');
     return saved ? parseInt(saved, 10) : 50;
   });
+
+  const handleAddListingToLocale = (newListing: LocaleListing) => {
+    const saved = localStorage.getItem('fitiq_custom_listings');
+    const currentListings = saved ? JSON.parse(saved) : [];
+    const updated = [newListing, ...currentListings];
+    localStorage.setItem('fitiq_custom_listings', JSON.stringify(updated));
+    setView('locale'); // switch to locale page to show the listed product
+  };
 
   useEffect(() => {
     localStorage.setItem('fitiq_view', view);
@@ -42,6 +52,7 @@ export const App: React.FC = () => {
           greenCredits={greenCredits}
           addGreenCredits={addGreenCredits}
           onOpenLocale={() => setView('locale')}
+          onOpenGrading={() => setView('grading')}
           onOpenSearch={(query) => {
             if (query) setSearchQuery(query);
             setView('search');
@@ -64,11 +75,18 @@ export const App: React.FC = () => {
           greenCredits={greenCredits}
           addGreenCredits={addGreenCredits}
           spendGreenCredits={spendGreenCredits}
+          onOpenGrading={() => setView('grading')}
           onBack={() => {
             setTargetLocaleListingId(undefined);
             setView('product');
           }}
           targetListingId={targetLocaleListingId}
+        />
+      )}
+      {view === 'grading' && (
+        <ReturnGrading
+          onAddListingToLocale={handleAddListingToLocale}
+          onBack={() => setView('product')}
         />
       )}
     </div>

@@ -501,7 +501,7 @@ export class RecommendService {
     reasons.push(`Based on your typical ${currentBrand} ${currentSize} fit profile.`);
     reasons.push(`Matches your estimated ${measurementLabel.toLowerCase()} of ${estimatedMeasurement.toFixed(1)} cm.`);
     reasons.push(`Most customers with a similar profile preferred ${bestMatch.ukSize}.`);
-    
+
     if (category === 'Jeans' && inseamLength !== undefined) {
       reasons.push(`Your ${inseamLength} inch inseam matches this cut's regular length.`);
     }
@@ -547,8 +547,8 @@ export class RecommendService {
       returnRisk = 'High';
     }
 
-    const recSize = category === 'Jeans' && inseamLength !== undefined 
-      ? `Waist: ${bestMatch.ukSize}, Inseam: ${inseamLength}"` 
+    const recSize = category === 'Jeans' && inseamLength !== undefined
+      ? `Waist: ${bestMatch.ukSize}, Inseam: ${inseamLength}"`
       : bestMatch.ukSize;
 
     const sizeTranslation: SizeTranslation = {
@@ -588,7 +588,7 @@ export class RecommendService {
 
     // Dynamic consensus & reviews count (Feature 7)
     const buyerConsensus = Math.min(98, Math.max(76, Math.round(confidence * 100) - Math.floor(Math.random() * 3)));
-    
+
     let reviewsAnalyzedCount = 2800;
     let reviewSnippets: string[] = [];
     let returnPatternsText = "";
@@ -693,7 +693,7 @@ export class RecommendService {
       ];
     }
 
-    const differenceDescription = selectedSize === recommendedSize 
+    const differenceDescription = selectedSize === recommendedSize
       ? `Your typical size ${selectedSize} matches our AI recommendation. It will offer a true-to-size, locked-in feel.`
       : `${selectedSize} is predicted to feel tight in the primary fit areas. Scaling to ${recommendedSize} ensures proper comfort.`;
 
@@ -711,8 +711,8 @@ export class RecommendService {
     const sizeScores = sizeOptions.map((sz: string) => {
       const idx = sizeOptions.indexOf(sz);
       const d = Math.abs(idx - recommendedIdx);
-      const score = idx === recommendedIdx 
-        ? 95 
+      const score = idx === recommendedIdx
+        ? 95
         : Math.max(45, Math.round(92 - (d * d * 8.5) - (Math.random() * 3)));
       return {
         size: sz,

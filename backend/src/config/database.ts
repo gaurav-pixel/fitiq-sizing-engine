@@ -1,14 +1,16 @@
 import { Pool } from 'pg';
-import { config } from './config';
 
-// Create a new pool using database configurations
-export const pool = new Pool({
-  user: config.db.user,
-  password: config.db.password,
-  host: config.db.host,
-  port: config.db.port,
-  database: config.db.database,
-});
+const connectionString = process.env.DATABASE_URL;
+
+export const pool = connectionString
+  ? new Pool({ connectionString, ssl: { rejectUnauthorized: false } })
+  : new Pool({
+      user: process.env.DB_USER || 'postgres',
+      password: process.env.DB_PASSWORD || 'postgres',
+      host: process.env.DB_HOST || 'localhost',
+      port: process.env.DB_PORT ? parseInt(process.env.DB_PORT) : 5432,
+      database: process.env.DB_NAME || 'fitiq',
+    });
 
 pool.on('error', (err) => {
   console.error('Unexpected error on idle PostgreSQL client', err);
@@ -19,7 +21,7 @@ export const db = {
     try {
       return await pool.query(text, params);
     } catch (err) {
-      console.warn(`⚠️ [FitIQ DB Configuration] PostgreSQL query failed, using empty mock fallback rows. Error: ${(err as Error).message}`);
+      console.warn('⚠️ [FitIQ DB] Query failed, using empty fallback:', (err as Error).message);
       return { rows: [] };
     }
   },
